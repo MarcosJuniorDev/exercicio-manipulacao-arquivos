@@ -1,7 +1,9 @@
 import entities.Product;
 
 import java.io.*;
+import java.nio.charset.StandardCharsets;
 import java.util.*;
+import java.nio.file.*;
 
 //TIP To <b>Run</b> code, press <shortcut actionId="Run"/> or
 // click the <icon src="AllIcons.Actions.Execute"/> icon in the gutter.
@@ -12,18 +14,45 @@ public class Main
         Scanner sc = new Scanner(System.in).useLocale(Locale.US);
         System.out.print("Enter the file path: ");
         String strPath = sc.nextLine();
-
-        File path = new File(strPath);
-        boolean succes = new File(path.getParent() + "/out").mkdir();
-        File outPath = new File(path.getParent()+"/out");
-        List<Product> p = new ArrayList<>();
-        try(
-                BufferedReader br = new BufferedReader(new FileReader(path));
-                BufferedWriter bw = new BufferedWriter(new FileWriter(outPath + File.separator + "summary.csv")))
+        try
         {
+            handleFiles(strPath);
+        } catch (Exception e)
+        {
+            System.out.println("Unexpected error: " + e.getMessage());
+            e.printStackTrace();
+        }
+
+
+        sc.close();
+
+
+
+    }
+    public static void handleFiles(String strPath)
+    {
+        Path userPath = Paths.get(strPath);
+        Path outPath = Paths.get(userPath.getParent().toString(), "out");
+        try
+        {
+            Files.createDirectories(outPath);
+            System.out.println("Directory created: " + outPath.toString());
+        }
+        catch (IOException e)
+        {
+            System.out.println("Error creating directory: " + e.getMessage());
+        }
+
+
+        try(
+                BufferedReader br = Files.newBufferedReader(userPath);
+                BufferedWriter bw = Files.newBufferedWriter(outPath.resolve("summary.csv"), StandardCharsets.UTF_8))
+        {
+            List<Product> p = new ArrayList<>();
             String line = br.readLine();
             while(line != null)
             {
+                System.out.println(line);
                 String[] conteudo = line.split(",");
                 String nome = conteudo[0];
                 double valor = Double.parseDouble(conteudo[1]);
@@ -41,10 +70,6 @@ public class Main
         {
             System.out.println("error: " + e.getMessage());
         }
-
-        sc.close();
-
-
-
     }
+
 }
