@@ -36,7 +36,7 @@ public class Main
         try
         {
             Files.createDirectories(outPath);
-            System.out.println("Directory created: " + outPath.toString());
+            System.out.println("Directory created: " + outPath);
         }
         catch (IOException e)
         {
